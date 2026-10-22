@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // Detect if the build is running on Cloudflare Pages
-const isCloudflare = process.env.CF_PAGES === 'true';
+const isCloudflare = process.env.CF_PAGES === '1';
 const repoName = 'samir-portfolio';
 
 // GitHub Pages needs the repo name path, Cloudflare doesn't
