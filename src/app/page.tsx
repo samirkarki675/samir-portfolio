@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
+import Link from "next/link";
 
 const supabase = createClient(
   "https://yyagowwloohvtmrjqduj.supabase.co",
@@ -10,6 +11,21 @@ const supabase = createClient(
 
 const BASE_PATH =
   process.env.NODE_ENV === "production" ? "/samir-portfolio" : "";
+
+/* ── Cursor modes ── */
+type CursorMode = "default" | "neon" | "blend";
+
+// Button shows the NEXT mode; clicking cycles default → blend → neon → default
+const NEXT_CURSOR: Record<CursorMode, CursorMode> = {
+  default: "blend",
+  blend: "neon",
+  neon: "default",
+};
+const CURSOR_LABEL: Record<CursorMode, string> = {
+  default: "Default Cursor",
+  blend: "Blend Cursor",
+  neon: "Neon Cursor",
+};
 
 /* ── Data ── */
 const SKILLS = [
@@ -38,6 +54,14 @@ const WORK = [
   },
   {
     num: "02",
+    title: "puzzle game",
+    tags: ["Puzzle", "Game"],
+    desc: "Solve Puzzle by placing them in correct sequence!",
+    href: "/puzzle",
+    image: "project02.png",
+  },
+  {
+    num: "03",
     title: "Coming Soon",
     tags: ["Let's Collaborate"],
     desc: "Got an idea worth building? I'm always open to new projects and collaborations — let's make something together.",
@@ -103,7 +127,7 @@ const TICKER_ITEMS = [
 export default function HomePage() {
   const [loaded, setLoaded] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [cursorMode, setCursorMode] = useState<"neon" | "blend">("neon");
+  const [cursorMode, setCursorMode] = useState<CursorMode>("default");
 
   const [form, setForm] = useState({
     name: "",
@@ -161,6 +185,12 @@ export default function HomePage() {
     return () => window.removeEventListener("mousemove", handler);
   }, []);
 
+  // Hide the system cursor only when a custom cursor is active
+  useEffect(() => {
+    document.body.classList.toggle("custom-cursor", cursorMode !== "default");
+    return () => document.body.classList.remove("custom-cursor");
+  }, [cursorMode]);
+
   const scrollTo = (id: string) =>
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -192,8 +222,9 @@ export default function HomePage() {
           color: var(--white);
           font-family: var(--fb);
           overflow-x: hidden;
-          cursor: none;
         }
+        /* Custom cursors (neon / blend) hide the system cursor; default mode keeps it */
+        body.custom-cursor, body.custom-cursor * { cursor: none !important; }
 
         /* ── Cursor ── */
         .cursor-canvas {
@@ -235,14 +266,14 @@ export default function HomePage() {
         .nav-hire {
           font-family: var(--fm); font-size: 11px; letter-spacing: 2px;
           text-transform: uppercase; background: var(--accent); color: var(--ink);
-          border: none; padding: 11px 22px; cursor: none;
+          border: none; padding: 11px 22px; cursor: pointer;
           transition: background .2s, transform .2s;
         }
         .nav-hire:hover { background: var(--accent2); transform: translateY(-2px); }
         .cursor-toggle {
           font-family: var(--fm); font-size: 10px; letter-spacing: 2px;
           text-transform: uppercase; background: transparent; color: var(--silver);
-          border: 1px solid var(--mist); padding: 9px 16px; cursor: none;
+          border: 1px solid var(--mist); padding: 9px 16px; cursor: pointer;
           display: flex; align-items: center; gap: 8px;
           transition: border-color .2s, color .2s, transform .2s;
         }
@@ -257,6 +288,10 @@ export default function HomePage() {
         }
         .cursor-toggle-dot.blend {
           background: #fff;
+          box-shadow: none;
+        }
+        .cursor-toggle-dot.default {
+          background: var(--silver);
           box-shadow: none;
         }
         body.cursor-hover .cursor-dot { opacity: 0; }
@@ -361,7 +396,7 @@ export default function HomePage() {
           background: var(--accent); color: var(--ink);
           font-family: var(--fm); font-size: 11px; font-weight: 500;
           letter-spacing: 2px; text-transform: uppercase;
-          padding: 15px 34px; border: none; cursor: none;
+          padding: 15px 34px; border: none; cursor: pointer;
           transition: background .2s, transform .2s, box-shadow .2s;
         }
         .btn-primary:hover {
@@ -372,7 +407,7 @@ export default function HomePage() {
           background: transparent; color: var(--cloud);
           font-family: var(--fm); font-size: 11px; letter-spacing: 2px;
           text-transform: uppercase; padding: 15px 34px;
-          border: 1px solid var(--mist); cursor: none;
+          border: 1px solid var(--mist); cursor: pointer;
           transition: border-color .2s, color .2s, transform .2s;
         }
         .btn-ghost:hover { border-color: var(--silver); color: var(--white); transform: translateY(-3px); }
@@ -477,10 +512,10 @@ export default function HomePage() {
           background: var(--steel); position: relative; overflow: hidden;
           aspect-ratio: 16/9; display: flex; flex-direction: column;
           justify-content: flex-end; padding: 36px;
-          transition: background .3s; cursor: none;
+          transition: background .3s; cursor: pointer;
           text-decoration: none; color: inherit;
         }
-        .work-card:hover { background: var(--mist); }
+        .work-card:hover { background-color: var(--mist); }
         .work-card::after {
           content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
           background: linear-gradient(90deg, var(--accent), transparent);
@@ -554,7 +589,7 @@ export default function HomePage() {
           display: grid; grid-template-columns: 80px 1fr 1fr auto;
           align-items: center; gap: 40px;
           position: relative; overflow: hidden;
-          transition: background .3s; cursor: none;
+          transition: background .3s;
         }
         .case-item:hover { background: var(--mist); }
         .case-item::before {
@@ -587,60 +622,59 @@ export default function HomePage() {
           gap: 80px; align-items: start;
         }
         .portrait-box {
-  position: relative; 
-  max-width: 340px;
-  width: 100%;
-  aspect-ratio: 3/4;
-}
+          position: relative;
+          max-width: 340px;
+          width: 100%;
+          aspect-ratio: 3/4;
+        }
 
-/* New wrapper to contain the image and mask without hiding the accents */
-.portrait-image-wrapper {
-  position: absolute;
-  inset: 0;
-  background: var(--steel);
-  overflow: hidden; /* Keeps the gradient mask inside the photo frame */
-}
+        /* Wrapper contains the image and mask without hiding the accents */
+        .portrait-image-wrapper {
+          position: absolute;
+          inset: 0;
+          background: var(--steel);
+          overflow: hidden;
+        }
 
-.portrait-image-wrapper::before {
-  content: ''; 
-  position: absolute; 
-  inset: 0;
-  background: linear-gradient(to bottom, transparent 50%, rgba(9,9,11,.7));
-  z-index: 2; /* Keeps gradient on top of the image */
-  pointer-events: none;
-}
+        .portrait-image-wrapper::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(to bottom, transparent 50%, rgba(9,9,11,.7));
+          z-index: 2;
+          pointer-events: none;
+        }
 
-/* Force your image to fill the layout space properly */
-.portrait-image-wrapper img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  position: relative;
-  z-index: 1;
-}
+        .portrait-image-wrapper img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          position: relative;
+          z-index: 1;
+        }
 
-.portrait-accent-box {
-  position: absolute; 
-  bottom: -12px; 
-  right: -12px;
-  width: 100px; 
-  height: 100px; 
-  border: 1px solid var(--accent); 
-  pointer-events: none;
-  z-index: 3; /* Places it outside and layered nicely */
-}
+        .portrait-accent-box {
+          position: absolute;
+          bottom: -12px;
+          right: -12px;
+          width: 100px;
+          height: 100px;
+          border: 1px solid var(--accent);
+          pointer-events: none;
+          z-index: 3;
+        }
 
-.portrait-accent-box2 {
-  position: absolute; 
-  top: -12px; 
-  left: -12px;
-  width: 60px; 
-  height: 60px; 
-  border: 1px solid rgba(255,255,255,.08); 
-  pointer-events: none;
-  z-index: 3;
-}
+        .portrait-accent-box2 {
+          position: absolute;
+          top: -12px;
+          left: -12px;
+          width: 60px;
+          height: 60px;
+          border: 1px solid rgba(255,255,255,.08);
+          pointer-events: none;
+          z-index: 3;
+        }
 
         .skills-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
         .chip {
@@ -675,7 +709,7 @@ export default function HomePage() {
         .cf-input {
           width: 100%; background: var(--steel); border: 1px solid var(--mist);
           color: var(--white); font-family: var(--fb); font-size: 14px;
-          padding: 14px 18px; outline: none; transition: border-color .2s; cursor: none;
+          padding: 14px 18px; outline: none; transition: border-color .2s;
         }
         .cf-input:focus { border-color: var(--accent); }
         textarea.cf-input { resize: vertical; min-height: 120px; }
@@ -683,7 +717,7 @@ export default function HomePage() {
           background: var(--accent); color: var(--ink);
           font-family: var(--fm); font-size: 11px; font-weight: 500;
           letter-spacing: 2px; text-transform: uppercase;
-          padding: 16px 40px; border: none; cursor: none; margin-top: 8px;
+          padding: 16px 40px; border: none; cursor: pointer; margin-top: 8px;
           transition: background .2s, transform .2s, box-shadow .2s;
         }
         .cf-submit:hover {
@@ -711,7 +745,7 @@ export default function HomePage() {
           width: 44px; height: 44px; border: 1px solid var(--mist);
           display: flex; align-items: center; justify-content: center;
           font-family: var(--fm); font-size: 11px; letter-spacing: 1px;
-          color: var(--silver); text-decoration: none; cursor: none;
+          color: var(--silver); text-decoration: none; cursor: pointer;
           transition: background .2s, border-color .2s, color .2s;
         }
         .social-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); }
@@ -727,7 +761,7 @@ export default function HomePage() {
           background: var(--ink); color: var(--accent);
           font-family: var(--fm); font-size: 11px; font-weight: 500;
           letter-spacing: 2px; text-transform: uppercase;
-          padding: 18px 44px; border: none; cursor: none; white-space: nowrap; flex-shrink: 0;
+          padding: 18px 44px; border: none; cursor: pointer; white-space: nowrap; flex-shrink: 0;
           transition: background .2s, transform .2s;
         }
         .btn-dark:hover { background: var(--smoke); transform: translateY(-2px); }
@@ -773,9 +807,7 @@ export default function HomePage() {
       <Nav
         onScrollTo={scrollTo}
         cursorMode={cursorMode}
-        onToggleCursor={() =>
-          setCursorMode((m) => (m === "neon" ? "blend" : "neon"))
-        }
+        onToggleCursor={() => setCursorMode((m) => NEXT_CURSOR[m])}
       />
 
       {/* ── HERO ── */}
@@ -915,6 +947,33 @@ export default function HomePage() {
                   <div className="work-title">{w.title}</div>
                   <p className="work-desc">{w.desc}</p>
                 </a>
+              ) : w.href ? (
+                <Link
+                  className="work-card"
+                  key={w.num}
+                  href={w.href}
+                  style={
+                    w.image
+                      ? {
+                          backgroundImage: `linear-gradient(180deg, rgba(9,9,11,.35) 0%, rgba(9,9,11,.55) 55%, rgba(9,9,11,.92) 100%), url('${BASE_PATH}/${w.image}')`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                        }
+                      : undefined
+                  }
+                >
+                  <div className="work-num">{w.num}</div>
+                  <div className="work-arrow">↗</div>
+                  <div className="work-tags">
+                    {w.tags.map((t) => (
+                      <span key={t} className="work-tag">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="work-title">{w.title}</div>
+                  <p className="work-desc">{w.desc}</p>
+                </Link>
               ) : (
                 <div
                   className={`work-card${w.comingSoon ? " coming-soon" : ""}`}
@@ -991,9 +1050,6 @@ export default function HomePage() {
           <div>
             <div className="portrait-box">
               {/* Accent boxes live safely outside the image overflow crop */}
-              <div className="portrait-accent-box" />
-              <div className="portrait-accent-box2" />
-
               {/* Image container handles the background, overflow, and picture loading */}
               <div className="portrait-image-wrapper">
                 <img
@@ -1235,7 +1291,7 @@ export default function HomePage() {
 
 /* ── Sub-components ── */
 
-function Cursor({ mode }: { mode: "neon" | "blend" }) {
+function Cursor({ mode }: { mode: CursorMode }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
@@ -1261,7 +1317,7 @@ function Cursor({ mode }: { mode: "neon" | "blend" }) {
       x: window.innerWidth / 2,
       y: window.innerHeight / 2,
     }));
-    let mouse = { x: pts[0].x, y: pts[0].y };
+    const mouse = { x: pts[0].x, y: pts[0].y };
 
     const onMove = (e: MouseEvent) => {
       mouse.x = e.clientX;
@@ -1381,20 +1437,22 @@ function Cursor({ mode }: { mode: "neon" | "blend" }) {
         style={{ opacity: mode === "neon" ? 1 : 0, transition: "opacity .4s" }}
       />
 
-      {/* Dot — shown in both modes, styled differently */}
+      {/* Dot — hidden in default mode, styled differently in neon / blend */}
       <div
         ref={dotRef}
         className="cursor-dot"
         style={
-          mode === "blend"
-            ? {
-                background: "#fff",
-                boxShadow: "none",
-                mixBlendMode: "difference",
-                width: 8,
-                height: 8,
-              }
-            : {}
+          mode === "default"
+            ? { display: "none" }
+            : mode === "blend"
+              ? {
+                  background: "#fff",
+                  boxShadow: "none",
+                  mixBlendMode: "difference",
+                  width: 8,
+                  height: 8,
+                }
+              : {}
         }
       />
 
@@ -1427,7 +1485,7 @@ function Nav({
   onToggleCursor,
 }: {
   onScrollTo: (id: string) => void;
-  cursorMode: "neon" | "blend";
+  cursorMode: CursorMode;
   onToggleCursor: () => void;
 }) {
   const [scrolled, setScrolled] = useState(false);
@@ -1462,10 +1520,8 @@ function Nav({
           onClick={onToggleCursor}
           title="Switch cursor style"
         >
-          <span
-            className={`cursor-toggle-dot ${cursorMode === "neon" ? "blend" : "neon"}`}
-          />
-          {cursorMode === "neon" ? "Blend Cursor" : "Neon Cursor"}
+          <span className={`cursor-toggle-dot ${NEXT_CURSOR[cursorMode]}`} />
+          {CURSOR_LABEL[NEXT_CURSOR[cursorMode]]}
         </button>
         <button className="nav-hire" onClick={() => onScrollTo("contact")}>
           Hire Me
