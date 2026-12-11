@@ -5,8 +5,8 @@ import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 
 const supabase = createClient(
-  "https://yyagowwloohvtmrjqduj.supabase.co",
-  "sb_publishable_4HdL2YSJhtdf5z1-7afGbw_wCqsjR87",
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 );
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
