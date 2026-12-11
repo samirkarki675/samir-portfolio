@@ -9,8 +9,7 @@ const supabase = createClient(
   "sb_publishable_4HdL2YSJhtdf5z1-7afGbw_wCqsjR87",
 );
 
-const BASE_PATH =
-  process.env.NODE_ENV === "production" ? "/samir-portfolio" : "";
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 /* ── Cursor modes ── */
 type CursorMode = "default" | "neon" | "blend";
@@ -43,25 +42,58 @@ const SKILLS = [
   "Tailwind",
 ];
 
-const WORK = [
+type WorkProject = {
+  num: string;
+  title: string;
+  tags: string[];
+  desc: string;
+  link?: string;
+  external?: boolean;
+  image?: string;
+  featured?: boolean;
+  comingSoon?: boolean;
+};
+
+// Add, edit, or remove projects here. No other project code needs to change.
+const WORK: WorkProject[] = [
   {
     num: "01",
-    title: "WildLens",
-    tags: ["AI/ML", "Computer Vision"],
-    desc: "A real-time bear species detection system built with YOLO11, deployed on a Raspberry Pi 4 with motion-triggered capture and cloud upload pipeline.",
-    url: "https://wildlens-e1f6q7mww-samirkarki-1234567890s-projects.vercel.app/",
+    title: "Lotus Photo Studio",
+    tags: ["photography", "website"],
+    desc: "a photo studio company based in kathmandu, nepal with sole owner",
+    link: "https://lotus-photo-studio-one.vercel.app/",
+    external: true,
+    image: "lotus-photo.png",
     featured: true,
   },
   {
     num: "02",
-    title: "puzzle game",
-    tags: ["Puzzle", "Game"],
-    desc: "Solve Puzzle by placing them in correct sequence!",
-    href: "/puzzle",
-    image: "project02.png",
+    title: "WildLens",
+    tags: ["AI/ML", "Computer Vision"],
+    desc: "A real-time bear species detection system built with YOLO11, deployed on a Raspberry Pi 4 with motion-triggered capture and cloud upload pipeline.",
+    link: "https://wildlens-wheat.vercel.app/",
+    external: true,
+    image: "wildlens-preview.png",
+    featured: false,
   },
   {
     num: "03",
+    title: "Puzzle Game",
+    tags: ["Puzzle", "Game"],
+    desc: "Solve puzzles by placing them in the correct sequence!",
+    link: "/puzzle",
+    image: "project02.png",
+  },
+  {
+    num: "04",
+    title: "Online Chess",
+    tags: ["arcade", "Game"],
+    desc: "full chess online with multiplayer and PvC MODE ",
+    link: "https://online-chess-main.vercel.app/",
+    image: "online-chess.png",
+  },
+  {
+    num: "05",
     title: "Coming Soon",
     tags: ["Let's Collaborate"],
     desc: "Got an idea worth building? I'm always open to new projects and collaborations — let's make something together.",
@@ -916,84 +948,91 @@ export default function HomePage() {
             SEEING
           </h2>
           <div className="work-grid">
-            {WORK.map((w) =>
-              w.url ? (
-                <a
-                  className={`work-card${w.featured ? " featured" : ""}`}
-                  key={w.num}
-                  href={w.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={
-                    w.featured
-                      ? {
-                          backgroundImage: `linear-gradient(180deg, rgba(9,9,11,.35) 0%, rgba(9,9,11,.55) 55%, rgba(9,9,11,.92) 100%), url('${BASE_PATH}/wildlens-preview.png')`,
-                        }
-                      : undefined
+            {WORK.map((w) => {
+              const cardContent = (
+                <>
+                  {!w.comingSoon && (
+                    <>
+                      <div className="work-num">{w.num}</div>
+                      <div className="work-arrow">↗</div>
+                    </>
+                  )}
+                  <div className="work-tags">
+                    {w.tags.map((tag) => (
+                      <span key={tag} className="work-tag">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="work-title">{w.title}</div>
+                  <p className="work-desc">{w.desc}</p>
+                </>
+              );
+
+              const className = `work-card${w.featured ? " featured" : ""}${w.comingSoon ? " coming-soon" : ""}`;
+              const style = w.image
+                ? {
+                    backgroundImage: `linear-gradient(180deg, rgba(9,9,11,.35) 0%, rgba(9,9,11,.55) 55%, rgba(9,9,11,.92) 100%), url('${BASE_PATH}${w.image.startsWith("/") ? w.image : `/${w.image}`}')`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
                   }
-                >
+                : undefined;
+
+              if (w.comingSoon) {
+                return (
+                  <div
+                    className={className}
+                    key={w.num}
+                    onClick={() => scrollTo("contact")}
+                  >
+                    {cardContent}
+                  </div>
+                );
+              }
+
+              const card = (
+                <>
                   {w.featured && (
                     <span className="featured-badge">New · Featured</span>
                   )}
-                  <div className="work-num">{w.num}</div>
-                  <div className="work-arrow">↗</div>
-                  <div className="work-tags">
-                    {w.tags.map((t) => (
-                      <span key={t} className="work-tag">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="work-title">{w.title}</div>
-                  <p className="work-desc">{w.desc}</p>
-                </a>
-              ) : w.href ? (
-                <Link
-                  className="work-card"
-                  key={w.num}
-                  href={w.href}
-                  style={
-                    w.image
-                      ? {
-                          backgroundImage: `linear-gradient(180deg, rgba(9,9,11,.35) 0%, rgba(9,9,11,.55) 55%, rgba(9,9,11,.92) 100%), url('${BASE_PATH}/${w.image}')`,
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
-                        }
-                      : undefined
-                  }
-                >
-                  <div className="work-num">{w.num}</div>
-                  <div className="work-arrow">↗</div>
-                  <div className="work-tags">
-                    {w.tags.map((t) => (
-                      <span key={t} className="work-tag">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="work-title">{w.title}</div>
-                  <p className="work-desc">{w.desc}</p>
-                </Link>
-              ) : (
-                <div
-                  className={`work-card${w.comingSoon ? " coming-soon" : ""}`}
-                  key={w.num}
-                  onClick={w.comingSoon ? () => scrollTo("contact") : undefined}
-                >
-                  {!w.comingSoon && <div className="work-num">{w.num}</div>}
-                  {!w.comingSoon && <div className="work-arrow">↗</div>}
-                  <div className="work-tags">
-                    {w.tags.map((t) => (
-                      <span key={t} className="work-tag">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="work-title">{w.title}</div>
-                  <p className="work-desc">{w.desc}</p>
+                  {cardContent}
+                </>
+              );
+
+              if (w.link && w.external) {
+                return (
+                  <a
+                    className={className}
+                    key={w.num}
+                    href={w.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={style}
+                  >
+                    {card}
+                  </a>
+                );
+              }
+
+              if (w.link) {
+                return (
+                  <Link
+                    className={className}
+                    key={w.num}
+                    href={w.link}
+                    style={style}
+                  >
+                    {card}
+                  </Link>
+                );
+              }
+
+              return (
+                <div className={className} key={w.num} style={style}>
+                  {card}
                 </div>
-              ),
-            )}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -1226,7 +1265,7 @@ export default function HomePage() {
             <div className="social-row">
               <a
                 className="social-btn"
-                href="https://github.com"
+                href="https://github.com/samirkarki675"
                 target="_blank"
                 rel="noreferrer"
                 title="GitHub"
