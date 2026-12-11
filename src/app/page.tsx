@@ -119,7 +119,7 @@ const CASES = [
     stack: "Node · Docker · AWS ECS",
     problem: "P99 latency at 2.4s under load",
     outcome: "Horizontal autoscaling + caching layer",
-    stat: "3×",
+    stat: "3x",
     statLabel: "Throughput Gain",
   },
   {
@@ -135,8 +135,8 @@ const CASES = [
 ];
 
 const BIO_STATS = [
-  { num: "3", unit: "+", label: "Years in Industry" },
-  { num: "12", unit: "+", label: "Projects Shipped" },
+  { num: "1", unit: "+", label: "Years in Industry" },
+  { num: "2", unit: "+", label: "Projects Shipped" },
   { num: "5", unit: "+", label: "Tech Stacks" },
   { num: "∞", unit: "", label: "Cups of Coffee" },
 ];
@@ -572,16 +572,28 @@ export default function HomePage() {
         .work-card:hover .work-arrow { background: var(--accent); color: var(--ink); border-color: var(--accent); }
         .work-tags { display: flex; gap: 8px; margin-bottom: 10px; }
         .work-tag {
-          background: rgba(255,255,255,.07); padding: 4px 10px;
-          font-family: var(--fm); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
-          color: var(--silver);
+          background: rgba(255, 255, 255, 0.08);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          padding: 6px 12px;
+          font-family: var(--fm);
+          font-size: 10px;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          color: #ffffff;
+          border: 1px solid rgba(255, 255, 255, 0.2);
         }
         .work-title {
           font-family: var(--fd); font-size: clamp(28px, 3vw, 42px);
           letter-spacing: 1px; margin-bottom: 10px;
         }
-        .work-desc { font-size: 13px; line-height: 1.65; color: var(--silver); font-weight: 300; max-width: 380px; }
-
+        .work-desc {
+          font-size: 14px;
+          line-height: 1.7;
+          color: #ffffff;
+          font-weight: 400;
+          max-width: 450px;
+        }
         .work-card.featured {
           grid-column: 1 / -1;
           aspect-ratio: 32/9;
@@ -889,14 +901,14 @@ export default function HomePage() {
 
           <div className={`hero-right ${loaded ? "in" : ""}`}>
             <HeroStatCard
-              num="3"
+              num="4"
               unit="+"
               label="Years Experience"
               desc="Building production software"
               accent
             />
             <HeroStatCard
-              num="12"
+              num="2"
               unit="+"
               label="Projects Shipped"
               desc="Web, mobile, & backend systems"
@@ -904,7 +916,7 @@ export default function HomePage() {
             <HeroStatCard
               num="Full·Stack"
               label="End-to-End Dev"
-              desc="React, Node, Postgres & beyond"
+              desc="React, Node, Postgres & Cloud"
               accent2
             />
           </div>

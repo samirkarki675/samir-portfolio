@@ -1,20 +1,20 @@
 import type { NextConfig } from "next";
 
-// Detect if the build is running on Cloudflare Pages
-const isCloudflare = process.env.CF_PAGES === '1';
-const repoName = 'samir-portfolio';
+const repoName = "samir-portfolio";
 
-// GitHub Pages needs the repo name path, Cloudflare doesn't
-const basePath = isCloudflare ? '' : `/${repoName}`;
-const assetPrefix = isCloudflare ? '' : `/${repoName}/`;
+// Only use the repository path when building for GitHub Pages
+const isGitHubPages = process.env.GITHUB_PAGES === "true";
+
+const basePath = isGitHubPages ? `/${repoName}` : "";
+const assetPrefix = isGitHubPages ? `/${repoName}/` : "";
 
 const nextConfig: NextConfig = {
-  output: 'export',
+  output: "export",
   basePath,
   assetPrefix,
 
-  images: { 
-    unoptimized: true 
+  images: {
+    unoptimized: true,
   },
 
   env: {
