@@ -94,6 +94,16 @@ const WORK: WorkProject[] = [
   },
   {
     num: "05",
+    title: "UFC hub",
+    tags: ["MMA", "website", "APIs", "ufc"],
+    desc: "a octagon mma fighters from UFC database with use of AI",
+    link: "https://ufc-hub-mu.vercel.app/",
+    external: true,
+    image: "ufc-hub.png",
+    featured: true,
+  },
+  {
+    num: "06",
     title: "Coming Soon",
     tags: ["Let's Collaborate"],
     desc: "Got an idea worth building? I'm always open to new projects and collaborations — let's make something together.",
