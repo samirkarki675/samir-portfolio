@@ -94,6 +94,14 @@ const WORK: WorkProject[] = [
   },
   {
     num: "05",
+    title: "Canada NOC Mapper",
+    tags: ["Python", "AI", "APIs", "Render"],
+    desc: "Built with Python (FastAPI), PostgreSQL (pgvector), Google Gemini, and Next.js (TypeScript), the system performs semantic vector retrieval, line-by-line official duty verification, Express Entry TEER checks, and provincial regulatory guidance (Alberta APEGA, CRNA, CPA, and AAIP). ",
+    link: "https://noc-mapper-ca.vercel.app/",
+    image: "noc-mapper-ca.png",
+  },
+  {
+    num: "06",
     title: "UFC hub",
     tags: ["MMA", "website", "APIs", "ufc"],
     desc: "a octagon mma fighters from UFC database with use of AI",
